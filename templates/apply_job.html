@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="form-card">
+
+    <h1>Apply for {{ job.title }}</h1>
+
+    <p>Shift Date: {{ job.shift_date }}</p>
+    <p>Hourly Payment: ₹{{ job.hourly_pay }}</p>
+
+    <form method="POST">
+
+        <label>Your Name</label>
+        <input type="text" name="name" required>
+
+        <label>Phone Number</label>
+        <input type="tel" name="phone" required>
+
+        <label>Your Skills</label>
+        <input type="text" name="skills"
+               placeholder="Washing, ironing, packing">
+
+        <button type="submit">Submit Application</button>
+
+    </form>
+
+</div>
+
+{% endblock %}

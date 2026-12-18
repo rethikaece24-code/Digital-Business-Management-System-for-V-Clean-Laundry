@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="page-content">
+
+    <h1>Worker Applications</h1>
+
+    <div class="table-wrapper">
+        <table>
+            <tr>
+                <th>Name</th>
+                <th>Phone</th>
+                <th>Job</th>
+                <th>Shift Date</th>
+                <th>Skills</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+
+            {% for item in applications %}
+            <tr>
+                <td>{{ item.name }}</td>
+                <td>{{ item.phone }}</td>
+                <td>{{ item.title }}</td>
+                <td>{{ item.shift_date }}</td>
+                <td>{{ item.skills }}</td>
+                <td>{{ item.status }}</td>
+                <td>
+                    <form method="POST"
+                          action="{{ url_for('update_application',
+                                             application_id=item.id) }}">
+
+                        <select name="status">
+                            <option>Pending</option>
+                            <option>Accepted</option>
+                            <option>Rejected</option>
+                        </select>
+
+                        <button type="submit">Update</button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="7">No applications received.</td></tr>
+            {% endfor %}
+        </table>
+    </div>
+
+</div>
+
+{% endblock %}

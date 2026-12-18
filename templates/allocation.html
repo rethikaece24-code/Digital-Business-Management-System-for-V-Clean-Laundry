@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+    .allocation-container {
+        padding: 20px;
+    }
+
+    .allocation-card {
+        background: white;
+        padding: 22px;
+        border-radius: 12px;
+        margin-bottom: 22px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+    }
+
+    .table-wrapper {
+        overflow-x: auto;
+    }
+
+    table {
+        width: 100%;
+        min-width: 650px;
+        border-collapse: collapse;
+    }
+
+    th, td {
+        padding: 14px;
+        text-align: left;
+        border-bottom: 1px solid #eee;
+    }
+
+    th {
+        background: #f1f4fa;
+    }
+
+    .available {
+        color: #198754;
+        font-weight: bold;
+    }
+
+    .unavailable {
+        color: #dc3545;
+        font-weight: bold;
+    }
+
+    .suggestion {
+        background: #eaf3ff;
+        padding: 18px;
+        border-left: 5px solid #263b80;
+        border-radius: 8px;
+        margin-top: 15px;
+    }
+
+    h2 {
+        color: #172554;
+    }
+</style>
+
+
+<div class="allocation-container">
+
+    <h1>Smart Worker Allocation</h1>
+
+    <p>
+        Monitor worker availability and identify suitable workers
+        for laundry tasks and deliveries.
+    </p>
+
+
+    <div class="allocation-card">
+
+        <h2>Worker Availability</h2>
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Worker ID</th>
+                        <th>Worker Name</th>
+                        <th>Skills</th>
+                        <th>Availability</th>
+                        <th>Assigned Tasks</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for worker in workers %}
+
+                    <tr>
+
+                        <td>#{{ worker.id }}</td>
+
+                        <td>{{ worker.name }}</td>
+
+                        <td>{{ worker.skills }}</td>
+
+                        <td>
+                            {% if worker.status == 'Available' %}
+                                <span class="available">Available</span>
+                            {% else %}
+                                <span class="unavailable">Unavailable</span>
+                            {% endif %}
+                        </td>
+
+                        <td>{{ worker.task_count }}</td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="5">No workers registered.</td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+
+    <div class="allocation-card">
+
+        <h2>Allocation Recommendation</h2>
+
+        <div class="suggestion">
+
+            <h3>How worker allocation works</h3>
+
+            <p>
+                The system considers worker availability, skills
+                and current workload when suggesting a suitable worker.
+            </p>
+
+            <p>
+                If a worker is unavailable, the owner can consider
+                another available worker with matching skills.
+            </p>
+
+            <strong>
+                Recommendation: Prefer available workers with relevant
+                skills and fewer assigned tasks.
+            </strong>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

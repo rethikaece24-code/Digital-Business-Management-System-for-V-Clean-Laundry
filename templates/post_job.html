@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="form-card">
+
+    <h1>Post Emergency Worker Requirement</h1>
+
+    <form method="POST">
+
+        <label>Job Title</label>
+        <input type="text" name="title"
+               placeholder="Example: Part-Time Ironing Worker" required>
+
+        <label>Description</label>
+        <textarea name="description"></textarea>
+
+        <label>Shift Date</label>
+        <input type="date" name="shift_date" required>
+
+        <label>Starting Time</label>
+        <input type="time" name="start_time">
+
+        <label>Ending Time</label>
+        <input type="time" name="end_time">
+
+        <label>Hourly Payment (₹)</label>
+        <input type="number" name="hourly_pay" min="0" step="0.01">
+
+        <button type="submit">Publish Job</button>
+
+    </form>
+
+</div>
+
+{% endblock %}

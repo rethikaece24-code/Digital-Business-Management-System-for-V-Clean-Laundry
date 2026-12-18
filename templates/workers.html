@@ -1,0 +1,237 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+    .worker-container {
+        padding: 20px;
+    }
+
+    .worker-card {
+        background: white;
+        padding: 25px;
+        border-radius: 12px;
+        margin-bottom: 25px;
+        box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+    }
+
+    .worker-card h2 {
+        color: #123047;
+        margin-top: 0;
+    }
+
+    .worker-form {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 15px;
+    }
+
+    .worker-form input,
+    .worker-form select {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #cbd5e1;
+        border-radius: 7px;
+    }
+
+    .worker-form button {
+        background: #0284c7;
+        color: white;
+        border: none;
+        padding: 12px;
+        border-radius: 7px;
+        cursor: pointer;
+        font-weight: bold;
+    }
+
+    .worker-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .worker-table th,
+    .worker-table td {
+        padding: 13px;
+        border-bottom: 1px solid #e2e8f0;
+        text-align: left;
+    }
+
+    .worker-table th {
+        background: #eaf4fa;
+    }
+
+    .status-form {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .status-form select {
+        padding: 8px;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+    }
+
+    .status-form button {
+        padding: 8px 12px;
+        background: #0284c7;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+    }
+
+    .table-wrapper {
+        overflow-x: auto;
+    }
+</style>
+
+<div class="worker-container">
+
+    <div class="worker-card">
+
+        <h2>👷 Register New Worker</h2>
+
+        <p>Add a worker and create their login credentials.</p>
+
+        <form method="POST" class="worker-form">
+
+            <input
+                type="text"
+                name="name"
+                placeholder="Worker Name"
+                required
+            >
+
+            <input
+                type="tel"
+                name="phone"
+                placeholder="Phone Number"
+                required
+            >
+
+            <input
+                type="text"
+                name="skills"
+                placeholder="Skills (Washing, Ironing, Delivery)"
+                required
+            >
+
+            <input
+                type="password"
+                name="login_pin"
+                placeholder="Create Login PIN"
+                required
+            >
+
+            <button type="submit">
+                + Register Worker
+            </button>
+
+        </form>
+
+        <p style="color:#64748b; font-size:13px;">
+            Share the registered phone number and PIN with the worker
+            so they can access their dashboard.
+        </p>
+
+    </div>
+
+
+    <div class="worker-card">
+
+        <h2>👥 Registered Workers</h2>
+
+        <div class="table-wrapper">
+
+            <table class="worker-table">
+
+                <thead>
+
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Phone</th>
+                        <th>Skills</th>
+                        <th>Tasks Handled</th>
+                        <th>Availability</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for worker in workers %}
+
+                    <tr>
+
+                        <td>{{ worker.id }}</td>
+
+                        <td>{{ worker.name }}</td>
+
+                        <td>{{ worker.phone or "Not added" }}</td>
+
+                        <td>{{ worker.skills }}</td>
+
+                        <td>{{ worker.tasks_handled }}</td>
+
+                        <td>
+
+                            <form
+                                method="POST"
+                                action="{{ url_for('update_worker_status') }}"
+                                class="status-form"
+                            >
+
+                                <input
+                                    type="hidden"
+                                    name="worker_id"
+                                    value="{{ worker.id }}"
+                                >
+
+                                <select name="status">
+
+                                    {% for status in statuses %}
+
+                                    <option
+                                        value="{{ status }}"
+                                        {% if worker.status == status %}selected{% endif %}
+                                    >
+                                        {{ status }}
+                                    </option>
+
+                                    {% endfor %}
+
+                                </select>
+
+                                <button type="submit">
+                                    Update
+                                </button>
+
+                            </form>
+
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="6">
+                            No workers registered yet.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

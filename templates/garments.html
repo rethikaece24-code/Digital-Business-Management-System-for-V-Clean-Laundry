@@ -1,0 +1,346 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+    .page-container {
+        padding: 20px;
+    }
+
+    .section-card {
+        background: white;
+        padding: 22px;
+        border-radius: 12px;
+        margin-bottom: 25px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+    }
+
+    input, select {
+        width: 100%;
+        padding: 11px;
+        border: 1px solid #ddd;
+        border-radius: 7px;
+        margin-top: 7px;
+        box-sizing: border-box;
+    }
+
+    button, .action-btn {
+        padding: 9px 13px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-block;
+        margin: 3px;
+        font-size: 13px;
+    }
+
+    .primary-btn {
+        background: #263b80;
+        color: white;
+    }
+
+    .edit-btn {
+        background: #f0ad4e;
+        color: white;
+    }
+
+    .delete-btn {
+        background: #dc3545;
+        color: white;
+    }
+
+    .track-btn {
+        background: #198754;
+        color: white;
+    }
+
+    .table-wrapper {
+        overflow-x: auto;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 750px;
+    }
+
+    th, td {
+        padding: 13px;
+        text-align: left;
+        border-bottom: 1px solid #eee;
+    }
+
+    th {
+        background: #f4f6fa;
+    }
+
+    .qr-image {
+        width: 75px;
+        height: 75px;
+    }
+
+    .stage-form {
+        min-width: 170px;
+    }
+
+    h2 {
+        margin-top: 0;
+    }
+</style>
+
+<div class="page-container">
+
+    <h1>Garment Management</h1>
+    <p>Register, manage and track customer garments.</p>
+
+    <!-- REGISTER NEW GARMENT -->
+
+    <div class="section-card">
+
+        <h2>Register New Garment</h2>
+
+        <form method="POST" action="{{ url_for('garments') }}">
+
+            <div class="form-grid">
+
+                <div>
+                    <label>Customer Name</label>
+                    <input type="text"
+                           name="customer"
+                           placeholder="Enter customer name"
+                           required>
+                </div>
+
+                <div>
+                    <label>Garment Details</label>
+                    <input type="text"
+                           name="garment"
+                           placeholder="Example: Blue Shirt"
+                           required>
+                </div>
+
+                <div>
+                    <label>Current Stage</label>
+                    <select name="stage" required>
+                        {% for stage in stages %}
+                            <option value="{{ stage }}">{{ stage }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+            </div>
+
+            <br>
+
+            <button type="submit" class="primary-btn">
+                + Register Garment
+            </button>
+
+        </form>
+
+    </div>
+
+
+    <!-- ALL GARMENTS -->
+
+    <div class="section-card">
+
+        <h2>Registered Garments</h2>
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Customer</th>
+                        <th>Garment</th>
+                        <th>Current Stage</th>
+                        <th>Registered Date</th>
+                        <th>Update Stage</th>
+                        <th>QR Code</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for item in garments %}
+
+                    <tr>
+
+                        <td>#{{ item.id }}</td>
+
+                        <td>{{ item.customer }}</td>
+
+                        <td>{{ item.garment }}</td>
+
+                        <td>{{ item.stage }}</td>
+
+                        <td>{{ item.date_registered }}</td>
+
+                        <td>
+
+                            <form method="POST"
+                                  action="{{ url_for('update_stage') }}"
+                                  class="stage-form">
+
+                                <input type="hidden"
+                                       name="garment_id"
+                                       value="{{ item.id }}">
+
+                                <select name="new_stage" required>
+
+                                    {% for stage in stages %}
+                                        <option value="{{ stage }}"
+                                            {% if stage == item.stage %}selected{% endif %}>
+                                            {{ stage }}
+                                        </option>
+                                    {% endfor %}
+
+                                </select>
+
+                                <select name="worker_id">
+                                    <option value="">Select Worker</option>
+
+                                    {% for worker in workers %}
+                                        <option value="{{ worker.id }}">
+                                            {{ worker.name }}
+                                        </option>
+                                    {% endfor %}
+
+                                </select>
+
+                                <button type="submit" class="primary-btn">
+                                    Update
+                                </button>
+
+                            </form>
+
+                        </td>
+
+                        <td>
+                            <img class="qr-image"
+                                 src="{{ url_for('qr_code', garment_id=item.id) }}"
+                                 alt="QR Code">
+                        </td>
+
+                        <td>
+
+                            <a class="action-btn track-btn"
+                               href="{{ url_for('track_garment', garment_id=item.id) }}"
+                               target="_blank">
+                                Track
+                            </a>
+
+                            <button class="action-btn edit-btn"
+                                    type="button"
+                                    onclick="openEditForm('{{ item.id }}', '{{ item.customer|e }}', '{{ item.garment|e }}')">
+                                Edit
+                            </button>
+
+                            <form method="POST"
+                                  action="{{ url_for('delete_garment', garment_id=item.id) }}"
+                                  style="display:inline;"
+                                  onsubmit="return confirm('Are you sure you want to delete this garment?');">
+
+                                <button type="submit" class="delete-btn">
+                                    Delete
+                                </button>
+
+                            </form>
+
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="8">
+                            No garments registered yet.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+
+    <!-- EDIT GARMENT POPUP -->
+
+    <div class="section-card" id="editSection" style="display:none;">
+
+        <h2>Edit Garment Details</h2>
+
+        <form id="editForm" method="POST">
+
+            <label>Customer Name</label>
+            <input type="text" name="customer" id="editCustomer" required>
+
+            <br><br>
+
+            <label>Garment Details</label>
+            <input type="text" name="garment" id="editGarment" required>
+
+            <br><br>
+
+            <button type="submit" class="primary-btn">
+                Save Changes
+            </button>
+
+            <button type="button"
+                    class="delete-btn"
+                    onclick="closeEditForm()">
+                Cancel
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<script>
+
+function openEditForm(id, customer, garment) {
+
+    document.getElementById("editSection").style.display = "block";
+
+    document.getElementById("editCustomer").value = customer;
+
+    document.getElementById("editGarment").value = garment;
+
+    document.getElementById("editForm").action =
+        "/edit_garment/" + id;
+
+    document.getElementById("editSection").scrollIntoView({
+        behavior: "smooth"
+    });
+
+}
+
+function closeEditForm() {
+
+    document.getElementById("editSection").style.display = "none";
+
+}
+
+</script>
+
+{% endblock %}

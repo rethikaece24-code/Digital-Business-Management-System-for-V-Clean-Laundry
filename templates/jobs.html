@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="page-content">
+
+    <h1>Part-Time Opportunities 💼</h1>
+    <p>Explore available emergency and temporary laundry shifts.</p>
+
+    {% for job in jobs %}
+
+    <div class="section-card">
+
+        <h2>{{ job.title }}</h2>
+        <p>{{ job.description }}</p>
+
+        <p><b>Date:</b> {{ job.shift_date }}</p>
+        <p><b>Start:</b> {{ job.start_time }}</p>
+        <p><b>End:</b> {{ job.end_time }}</p>
+        <p><b>Hourly Payment:</b> ₹{{ job.hourly_pay }}</p>
+
+        <a class="primary-btn"
+           href="{{ url_for('apply_job', job_id=job.id) }}">
+            Apply Now
+        </a>
+
+    </div>
+
+    {% else %}
+    <p>No open shifts currently available.</p>
+    {% endfor %}
+
+</div>
+
+{% endblock %}

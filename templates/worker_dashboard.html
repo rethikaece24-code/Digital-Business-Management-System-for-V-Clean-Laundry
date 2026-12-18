@@ -1,0 +1,505 @@
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+.worker-page {
+    max-width: 1100px;
+    margin: auto;
+    padding: 20px;
+}
+
+.worker-heading {
+    background: linear-gradient(135deg, #172554, #4169a8);
+    color: white;
+    padding: 30px;
+    border-radius: 16px;
+    margin-bottom: 25px;
+}
+
+.worker-heading p {
+    color: #dbeafe;
+}
+
+.worker-box {
+    background: white;
+    padding: 25px;
+    margin-bottom: 25px;
+    border-radius: 15px;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.07);
+}
+
+.worker-box h2 {
+    color: #172554;
+    margin-top: 0;
+}
+
+.worker-box input,
+.worker-box select {
+    width: 100%;
+    padding: 12px;
+    margin: 8px 0 15px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+}
+
+.worker-box button {
+    padding: 12px 20px;
+    background: #172554;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.worker-box button:hover {
+    background: #4169a8;
+}
+
+.worker-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 18px;
+}
+
+.worker-card {
+    background: #f5f8ff;
+    padding: 20px;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+}
+
+.worker-card h3 {
+    color: #172554;
+}
+
+.scan-button {
+    background: #0f766e !important;
+    width: 100%;
+    margin-top: 10px;
+}
+
+#reader {
+    width: 100%;
+    max-width: 500px;
+    margin: 20px auto;
+}
+
+#scan-result {
+    display: none;
+    margin-top: 20px;
+    padding: 20px;
+    background: #f0fdf4;
+    border: 1px solid #86efac;
+    border-radius: 12px;
+}
+
+#scan-error {
+    color: #b91c1c;
+    margin-top: 12px;
+}
+
+.logout-button {
+    display: inline-block;
+    background: #dc2626;
+    color: white;
+    padding: 12px 25px;
+    border-radius: 8px;
+    text-decoration: none;
+}
+
+@media(max-width:600px) {
+    .worker-page {
+        padding: 10px;
+    }
+}
+</style>
+
+<div class="worker-page">
+
+    <!-- HEADER -->
+
+    <div class="worker-heading">
+        <h1>Welcome, {{ worker.name }} 👋</h1>
+        <p>Your personal V Clean Laundry workspace.</p>
+        <p>WORKER PORTAL · YOUR DAILY WORKSPACE</p>
+    </div>
+
+
+    <!-- AVAILABILITY -->
+
+    <div class="worker-box">
+
+        <h2>🟢 My Availability</h2>
+
+        <p>Current Status:
+            <strong>{{ worker.status }}</strong>
+        </p>
+
+        <form method="POST"
+              action="{{ url_for('worker_update_availability') }}">
+
+            <label>Change My Status</label>
+
+            <select name="status" required>
+                {% for status in worker_statuses %}
+                <option value="{{ status }}"
+                    {% if worker.status == status %}selected{% endif %}>
+                    {{ status }}
+                </option>
+                {% endfor %}
+            </select>
+
+            <button type="submit">Update Availability</button>
+
+        </form>
+
+    </div>
+
+
+    <!-- QR SCANNER -->
+
+    <div class="worker-box">
+
+        <h2>📷 Scan Garment QR Code</h2>
+
+        <p>
+            Scan the QR code on your assigned garment to view
+            its details and update your work progress.
+        </p>
+
+        <button type="button"
+                class="scan-button"
+                onclick="startScanner()">
+            📷 Start QR Scanner
+        </button>
+
+        <div id="reader"></div>
+
+        <p id="scan-error"></p>
+
+        <div id="scan-result"></div>
+
+    </div>
+
+
+    <!-- ASSIGNED GARMENTS -->
+
+    <div class="worker-box">
+
+        <h2>👕 My Assigned Garments</h2>
+
+        <div class="worker-grid">
+
+            {% for task in tasks %}
+
+            <div class="worker-card">
+
+                <h3>Garment LX{{ "%03d"|format(task.garment_id) }}</h3>
+
+                <p><strong>Customer:</strong> {{ task.customer }}</p>
+
+                <p><strong>Garment:</strong> {{ task.garment }}</p>
+
+                <p><strong>Quantity:</strong> {{ task.quantity }}</p>
+
+                <p><strong>Current Stage:</strong> {{ task.stage }}</p>
+
+                <p><strong>Last Updated:</strong> {{ task.changed_at }}</p>
+
+                <p>
+                    <strong>QR Code:</strong>
+                    <br>
+                    <img src="{{ url_for('qr_code', garment_id=task.garment_id) }}"
+                         alt="Garment QR Code"
+                         width="120">
+                </p>
+
+                <button type="button"
+                        onclick="loadGarment({{ task.garment_id }})">
+                    View Work Details
+                </button>
+
+            </div>
+
+            {% else %}
+
+            <p>You don't have any garments assigned yet.</p>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+
+    <!-- DELIVERIES -->
+
+    <div class="worker-box">
+
+        <h2>🚚 My Deliveries</h2>
+
+        {% for delivery in deliveries %}
+
+        <div class="worker-card">
+
+            <h3>Delivery #{{ delivery.id }}</h3>
+
+            <p>Garment: {{ delivery.garment }}</p>
+            <p>Customer: {{ delivery.customer }}</p>
+            <p>Address: {{ delivery.address }}</p>
+            <p>Status: {{ delivery.status }}</p>
+
+            <form method="POST"
+                  action="{{ url_for('worker_update_delivery') }}">
+
+                <input type="hidden"
+                       name="delivery_id"
+                       value="{{ delivery.id }}">
+
+                <select name="status">
+                    {% for status in statuses %}
+                    <option value="{{ status }}"
+                        {% if delivery.status == status %}selected{% endif %}>
+                        {{ status }}
+                    </option>
+                    {% endfor %}
+                </select>
+
+                <button type="submit">Update Delivery</button>
+
+            </form>
+
+        </div>
+
+        {% else %}
+
+        <p>No deliveries assigned.</p>
+
+        {% endfor %}
+
+    </div>
+
+
+    <!-- NOTIFICATIONS -->
+
+    <div class="worker-box">
+
+        <h2>🔔 Notifications ({{ unread }} unread)</h2>
+
+        {% for notification in notifications %}
+
+        <div class="worker-card">
+
+            <p>{{ notification.message }}</p>
+
+            <small>{{ notification.created_at }}</small>
+
+            {% if not notification.is_read %}
+
+            <form method="POST"
+                  action="{{ url_for('mark_notification_read',
+                                     notification_id=notification.id) }}">
+
+                <button type="submit">Mark as Read</button>
+
+            </form>
+
+            {% endif %}
+
+        </div>
+
+        {% else %}
+
+        <p>No notifications.</p>
+
+        {% endfor %}
+
+    </div>
+
+
+    <a href="{{ url_for('worker_logout') }}"
+       class="logout-button">
+        Logout
+    </a>
+
+</div>
+
+
+<!-- QR SCANNER SCRIPT -->
+
+<script src="https://unpkg.com/html5-qrcode"></script>
+
+<script>
+
+const workerStages = {{ stages|tojson }};
+
+let scanner = null;
+let scannerRunning = false;
+
+async function startScanner() {
+
+    const errorBox = document.getElementById("scan-error");
+    errorBox.innerText = "";
+
+    if (!window.Html5Qrcode) {
+        errorBox.innerText =
+            "QR scanner library could not load. Check your internet connection.";
+        return;
+    }
+
+    if (scannerRunning) {
+        return;
+    }
+
+    scanner = new Html5Qrcode("reader");
+
+    try {
+
+        await scanner.start(
+            { facingMode: "environment" },
+            { fps: 10, qrbox: 250 },
+            async function(decodedText) {
+
+                if (scannerRunning) return;
+
+                scannerRunning = true;
+
+                await scanner.stop();
+
+                scanner.clear();
+
+                const match = decodedText.match(/\/track\/(\d+)/);
+
+                if (match) {
+                    loadGarment(parseInt(match[1]));
+                } else {
+                    const idMatch = decodedText.match(/LX0*(\d+)/i);
+
+                    if (idMatch) {
+                        loadGarment(parseInt(idMatch[1]));
+                    } else {
+                        errorBox.innerText =
+                            "This QR code is not a valid V Clean Laundry garment code.";
+                        scannerRunning = false;
+                    }
+                }
+
+            }
+        );
+
+    } catch(error) {
+
+        errorBox.innerText =
+            "Unable to access camera. Please allow camera permission.";
+
+        scannerRunning = false;
+
+    }
+
+}
+
+
+async function loadGarment(garmentId) {
+
+    const resultBox = document.getElementById("scan-result");
+    const errorBox = document.getElementById("scan-error");
+
+    errorBox.innerText = "";
+    resultBox.style.display = "block";
+    resultBox.innerHTML = "Loading garment details...";
+
+    try {
+
+        const response = await fetch(
+            `/worker-scan-details/${garmentId}`
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Unable to load garment.");
+        }
+
+        let options = "";
+
+        workerStages.forEach(function(stage) {
+
+            if (stage !== "Delivered") {
+
+                options += `
+                    <option value="${stage}"
+                    ${stage === data.stage ? "selected" : ""}>
+                    ${stage}
+                    </option>
+                `;
+
+            }
+
+        });
+
+        resultBox.innerHTML = `
+
+            <h3>✅ Garment Verified</h3>
+
+            <p><strong>Garment ID:</strong> LX${String(data.id).padStart(3, "0")}</p>
+
+            <p><strong>Customer:</strong> ${escapeHTML(data.customer)}</p>
+
+            <p><strong>Garment:</strong> ${escapeHTML(data.garment)}</p>
+
+            <p><strong>Quantity:</strong> ${data.quantity}</p>
+
+            <p><strong>Current Stage:</strong> ${escapeHTML(data.stage)}</p>
+
+            <p><strong>Last Updated:</strong> ${escapeHTML(data.changed_at)}</p>
+
+            <form method="POST"
+                  action="{{ url_for('worker_update_stage') }}">
+
+                <input type="hidden"
+                       name="garment_id"
+                       value="${data.id}">
+
+                <label><strong>Update Work Stage</strong></label>
+
+                <select name="stage" required>
+                    ${options}
+                </select>
+
+                <button type="submit">
+                    Save Work Progress
+                </button>
+
+            </form>
+
+        `;
+
+    } catch(error) {
+
+        resultBox.style.display = "none";
+        errorBox.innerText = error.message;
+
+    }
+
+}
+
+
+function escapeHTML(value) {
+
+    return String(value).replace(/[&<>"']/g, function(character) {
+
+        return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        }[character];
+
+    });
+
+}
+
+</script>
+
+{% endblock %}

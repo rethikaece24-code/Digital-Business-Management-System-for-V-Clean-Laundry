@@ -1,0 +1,228 @@
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+    .quick-actions-box {
+        background: #ffffff;
+        padding: 25px;
+        margin: 25px 0;
+        border-radius: 15px;
+        box-shadow: 0 4px 18px rgba(0,0,0,0.08);
+        border: 1px solid #e5eaf2;
+    }
+
+    .quick-actions-box h2 {
+        margin-top: 0;
+        color: #172554;
+        font-size: 23px;
+    }
+
+    .quick-actions-box .section-description {
+        color: #718096;
+        margin-bottom: 22px;
+    }
+
+    .quick-links {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        gap: 16px;
+    }
+
+    .quick-links a {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 9px;
+        padding: 20px;
+        background: #f5f7fc;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        text-decoration: none;
+        color: #172554;
+        transition: 0.3s ease;
+    }
+
+    .quick-links a:hover {
+        background: #e8efff;
+        border-color: #4169a8;
+        transform: translateY(-4px);
+        box-shadow: 0 5px 15px rgba(23,37,84,0.10);
+    }
+
+    .quick-links .action-icon {
+        font-size: 30px;
+    }
+
+    .quick-links strong {
+        font-size: 16px;
+    }
+
+    .quick-links small {
+        color: #718096;
+        font-size: 13px;
+    }
+
+    .recent-section {
+        margin-top: 30px;
+    }
+
+    @media(max-width: 600px) {
+        .quick-actions-box {
+            padding: 17px;
+        }
+
+        .quick-links {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="page-content">
+
+    <h1>Owner Dashboard 🧺</h1>
+    <p>Welcome to V Clean Laundry management.</p>
+
+    <!-- DASHBOARD STATISTICS -->
+
+    <div class="stats-grid">
+
+        <div class="stat-card">
+            <h3>Total Garments</h3>
+            <h1>{{ total }}</h1>
+        </div>
+
+        <div class="stat-card">
+            <h3>Washing</h3>
+            <h1>{{ washing }}</h1>
+        </div>
+
+        <div class="stat-card">
+            <h3>Ready Orders</h3>
+            <h1>{{ ready }}</h1>
+        </div>
+
+        <div class="stat-card">
+            <h3>Total Workers</h3>
+            <h1>{{ workers_count }}</h1>
+        </div>
+
+        <div class="stat-card">
+            <h3>Pending Deliveries</h3>
+            <h1>{{ pending_deliveries }}</h1>
+        </div>
+
+    </div>
+
+
+    <!-- QUICK ACTIONS -->
+
+    <div class="quick-actions-box">
+
+        <h2>⚡ Quick Actions</h2>
+
+        <p class="section-description">
+            Manage all your laundry operations from one place.
+        </p>
+
+        <div class="quick-links">
+
+            <a href="{{ url_for('garments') }}">
+                <span class="action-icon">👕</span>
+                <strong>Manage Garments</strong>
+                <small>Add, edit and track customer garments</small>
+            </a>
+
+            <a href="{{ url_for('workers') }}">
+                <span class="action-icon">👥</span>
+                <strong>Manage Workers</strong>
+                <small>View and manage your employees</small>
+            </a>
+
+            <a href="{{ url_for('allocation') }}">
+                <span class="action-icon">📋</span>
+                <strong>Worker Allocation</strong>
+                <small>Assign garments to available workers</small>
+            </a>
+
+            <a href="{{ url_for('deliveries') }}">
+                <span class="action-icon">🚚</span>
+                <strong>Deliveries</strong>
+                <small>Manage customer delivery orders</small>
+            </a>
+
+            <a href="{{ url_for('alerts') }}">
+                <span class="action-icon">🔔</span>
+                <strong>Delay Alerts</strong>
+                <small>Check delayed and pending orders</small>
+            </a>
+
+            <a href="{{ url_for('post_job') }}">
+                <span class="action-icon">💼</span>
+                <strong>Post Emergency Shift</strong>
+                <small>Find additional workers when needed</small>
+            </a>
+
+            <a href="{{ url_for('applications') }}">
+                <span class="action-icon">📝</span>
+                <strong>Job Applications</strong>
+                <small>Review and manage worker applications</small>
+            </a>
+
+            <a href="{{ url_for('delivery_services') }}">
+                <span class="action-icon">📦</span>
+                <strong>Delivery Services</strong>
+                <small>Access external delivery services</small>
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- RECENT GARMENTS -->
+
+    <div class="recent-section">
+
+        <h2>📦 Recent Garments</h2>
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <tr>
+                    <th>ID</th>
+                    <th>Customer</th>
+                    <th>Garment</th>
+                    <th>Stage</th>
+                    <th>Last Updated</th>
+                    <th>Last Worker</th>
+                </tr>
+
+                {% for item in recent %}
+
+                <tr>
+                    <td>LX{{ "%03d"|format(item.id) }}</td>
+                    <td>{{ item.customer }}</td>
+                    <td>{{ item.garment }}</td>
+                    <td>{{ item.stage }}</td>
+                    <td>{{ item.last_updated or '-' }}</td>
+                    <td>{{ item.last_worker or '-' }}</td>
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="6">No garments registered yet.</td>
+                </tr>
+
+                {% endfor %}
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

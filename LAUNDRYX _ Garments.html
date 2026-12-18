@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<!-- saved from url=(0030)http://127.0.0.1:5000/garments -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LAUNDRYX | Garments</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            padding: 35px;
+            background: #f4f6fa;
+            color: #202b3c;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        a {
+            color: #28558b;
+            text-decoration: none;
+        }
+
+        .panel {
+            background: white;
+            padding: 28px;
+            border-radius: 14px;
+            margin-bottom: 25px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #dce1e9;
+            border-radius: 7px;
+            font-size: 15px;
+        }
+
+        button {
+            margin-top: 20px;
+            padding: 13px 25px;
+            background: #172b4d;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 14px 10px;
+            text-align: left;
+            border-bottom: 1px solid #edf0f4;
+        }
+
+        th {
+            color: #718096;
+        }
+
+        .message {
+            color: #16834c;
+            margin-bottom: 15px;
+        }
+
+        @media (max-width: 650px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            body {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="header">
+        <div>
+            <h1>👕 Garment Management</h1>
+            <p>Register and track customer garments.</p>
+        </div>
+
+        <a href="http://127.0.0.1:5000/">← Back to Dashboard</a>
+    </div>
+
+    <div class="panel">
+        <h2>Register New Garment</h2>
+
+        
+
+        <form method="POST">
+
+            <div class="form-grid">
+
+                <div>
+                    <label>Customer Name</label>
+                    <input type="text" name="customer" placeholder="Enter customer name" required="">
+                </div>
+
+                <div>
+                    <label>Garment Type</label>
+                    <select name="garment" required="">
+                        <option value="">Select garment</option>
+                        <option>Shirt</option>
+                        <option>T-Shirt</option>
+                        <option>Jeans</option>
+                        <option>Dress</option>
+                        <option>Saree</option>
+                        <option>Jacket</option>
+                        <option>Other</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label>Current Stage</label>
+                    <select name="stage" required="">
+                        <option>Receiving</option>
+                        <option>Sorting</option>
+                        <option>Washing</option>
+                        <option>Drying</option>
+                        <option>Ironing</option>
+                        <option>Packing</option>
+                        <option>Delivery</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <button type="submit">+ Register Garment</button>
+
+        </form>
+    </div>
+
+    <div class="panel">
+        <h2>Registered Garments</h2>
+
+        <table>
+            <tbody><tr>
+                <th>Garment ID</th>
+                <th>Customer</th>
+                <th>Garment</th>
+                <th>Current Stage</th>
+                <th>Date Registered</th>
+            </tr>
+
+            
+            <tr>
+                <td>LX002</td>
+                <td>kevin</td>
+                <td>Jeans</td>
+                <td>Sorting</td>
+                <td>15-11-2026 20:13</td>
+            </tr>
+            
+            <tr>
+                <td>LX001</td>
+                <td>riya</td>
+                <td>Shirt</td>
+                <td>Receiving</td>
+                <td>15-11-2026 20:12</td>
+            </tr>
+            
+
+        </tbody></table>
+    </div>
+
+
+</body></html>

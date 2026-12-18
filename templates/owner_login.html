@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="form-card">
+    <h1>Owner Login</h1>
+    <p>Access your V Clean Laundry management dashboard.</p>
+
+    <form method="POST">
+        <label>Username</label>
+        <input type="text" name="username" required>
+
+        <label>Password</label>
+        <input type="password" name="password" required>
+
+        <button type="submit">Login</button>
+    </form>
+
+    <p>Demo username: admin</p>
+    <p>Demo password: admin123</p>
+</div>
+{% endblock %}

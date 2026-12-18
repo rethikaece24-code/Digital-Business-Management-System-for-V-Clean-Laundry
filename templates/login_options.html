@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>V Clean Laundry | Login</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #172554, #4169a8);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            padding: 25px 8%;
+            color: white;
+        }
+
+        header h2 {
+            margin: 0;
+            font-size: 27px;
+        }
+
+        header p {
+            color: #dbeafe;
+        }
+
+        .main {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 30px 20px;
+        }
+
+        .login-box {
+            background: white;
+            width: 100%;
+            max-width: 950px;
+            padding: 45px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+        }
+
+        .login-box h1 {
+            color: #172554;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #718096;
+            margin-bottom: 35px;
+        }
+
+        .login-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 22px;
+        }
+
+        .login-card {
+            padding: 30px 20px;
+            border: 1px solid #e2e8f0;
+            border-radius: 15px;
+            background: #f8faff;
+            text-decoration: none;
+            color: #172554;
+            transition: 0.3s;
+        }
+
+        .login-card:hover {
+            transform: translateY(-7px);
+            background: #eaf0ff;
+            border-color: #4169a8;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+
+        .icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        .login-card h2 {
+            margin: 10px 0;
+        }
+
+        .login-card p {
+            color: #718096;
+            font-size: 14px;
+        }
+
+        .login-card button {
+            margin-top: 15px;
+            padding: 12px 25px;
+            background: #172554;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #dbeafe;
+        }
+
+        @media(max-width: 600px) {
+            .login-box {
+                padding: 25px 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>🧺 V CLEAN LAUNDRY</h2>
+    <p>Smart Laundry Management System</p>
+</header>
+
+<div class="main">
+
+    <div class="login-box">
+
+        <h1>Welcome to V Clean Laundry!</h1>
+
+        <p class="subtitle">
+            Select your login portal to continue.
+        </p>
+
+        <div class="login-options">
+
+            <a href="{{ url_for('owner_login') }}"
+               class="login-card">
+
+                <div class="icon">👨‍💼</div>
+
+                <h2>Owner Login</h2>
+
+                <p>Manage garments, workers, orders and deliveries.</p>
+
+                <button>Login as Owner →</button>
+
+            </a>
+
+
+            <a href="{{ url_for('worker_login') }}"
+               class="login-card">
+
+                <div class="icon">👷</div>
+
+                <h2>Worker Login</h2>
+
+                <p>View assigned tasks and update work progress.</p>
+
+                <button>Login as Worker →</button>
+
+            </a>
+
+
+            <a href="{{ url_for('customer_login') }}"
+               class="login-card">
+
+                <div class="icon">🧑</div>
+
+                <h2>Customer Login</h2>
+
+                <p>Place orders and track your garments.</p>
+
+                <button>Login as Customer →</button>
+
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+<footer>
+    © 2026 V Clean Laundry | Smart Operations. Better Laundry Management.
+</footer>
+
+</body>
+</html>

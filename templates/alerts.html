@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="page-content">
+
+    <h1>⚠️ Delayed Garment Alerts</h1>
+
+    <p>Garments with no recorded update for at least 24 hours.</p>
+
+    <div class="table-wrapper">
+        <table>
+            <tr>
+                <th>Garment ID</th>
+                <th>Customer</th>
+                <th>Garment</th>
+                <th>Current Stage</th>
+                <th>Last Updated</th>
+                <th>Delay Hours</th>
+            </tr>
+
+            {% for item in alerts %}
+            <tr>
+                <td>LX{{ "%03d"|format(item.garment.id) }}</td>
+                <td>{{ item.garment.customer }}</td>
+                <td>{{ item.garment.garment }}</td>
+                <td>{{ item.garment.stage }}</td>
+                <td>{{ item.garment.last_updated }}</td>
+                <td>{{ item.hours }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6">No delayed garments found.</td></tr>
+            {% endfor %}
+        </table>
+    </div>
+
+    <p>Note: A delay alert does not necessarily mean an item is lost.</p>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,292 @@
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+.customer-dashboard {
+    max-width: 1150px;
+    margin: 30px auto;
+    padding: 20px;
+}
+
+/* WELCOME BOX */
+.welcome-card {
+    background: linear-gradient(135deg, #173f8a, #3978d6);
+    color: white;
+    padding: 35px;
+    border-radius: 18px;
+    box-shadow: 0 8px 22px rgba(30, 75, 150, 0.18);
+    margin-bottom: 25px;
+}
+
+.welcome-card h1 {
+    font-size: 30px;
+    margin: 0 0 10px;
+    color: white;
+}
+
+.welcome-card p {
+    margin: 0;
+    font-size: 15px;
+    color: #e5edff;
+}
+
+/* ORDER BUTTON BOX */
+.order-card {
+    background: white;
+    padding: 25px;
+    border-radius: 16px;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.07);
+    margin-bottom: 25px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.order-card h2 {
+    margin: 0 0 7px;
+    color: #193c78;
+}
+
+.order-card p {
+    margin: 0;
+    color: #777;
+}
+
+.customer-order-btn {
+    background: #2463c5;
+    color: white !important;
+    padding: 13px 24px;
+    border-radius: 9px;
+    text-decoration: none !important;
+    font-weight: bold;
+    display: inline-block;
+    transition: 0.3s;
+}
+
+.customer-order-btn:hover {
+    background: #17458f;
+    transform: translateY(-2px);
+}
+
+/* ORDERS BOX */
+.orders-card {
+    background: white;
+    padding: 28px;
+    border-radius: 18px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.07);
+}
+
+.orders-heading {
+    margin-bottom: 22px;
+}
+
+.orders-heading h2 {
+    color: #193c78;
+    margin: 0 0 6px;
+}
+
+.orders-heading p {
+    color: #888;
+    margin: 0;
+}
+
+.table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    border-radius: 12px;
+}
+
+.customer-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 750px;
+}
+
+.customer-table th {
+    background: #edf3ff;
+    color: #214c91;
+    padding: 16px 13px;
+    text-align: left;
+    font-size: 14px;
+}
+
+.customer-table td {
+    padding: 16px 13px;
+    border-bottom: 1px solid #eeeeee;
+    color: #444;
+    font-size: 14px;
+}
+
+.customer-table tr:hover td {
+    background: #f8faff;
+}
+
+.tracking-id {
+    font-weight: bold;
+    color: #245fbd;
+}
+
+.stage-badge {
+    background: #eaf2ff;
+    color: #2456a0;
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+    display: inline-block;
+}
+
+.track-btn {
+    background: #2463c5;
+    color: white !important;
+    text-decoration: none !important;
+    padding: 8px 14px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: bold;
+    display: inline-block;
+}
+
+.track-btn:hover {
+    background: #17458f;
+}
+
+.empty-orders {
+    text-align: center;
+    padding: 35px !important;
+    color: #888 !important;
+}
+
+/* MOBILE */
+@media (max-width: 650px) {
+    .customer-dashboard {
+        padding: 12px;
+    }
+
+    .welcome-card {
+        padding: 25px;
+    }
+
+    .welcome-card h1 {
+        font-size: 24px;
+    }
+
+    .order-card {
+        padding: 20px;
+    }
+
+    .orders-card {
+        padding: 18px;
+    }
+
+    .customer-order-btn {
+        width: 100%;
+        text-align: center;
+        box-sizing: border-box;
+    }
+}
+</style>
+
+
+<div class="customer-dashboard">
+
+    <!-- WELCOME SECTION -->
+    <div class="welcome-card">
+        <h1>Hello, {{ customer.name }}! 👋</h1>
+        <p>Welcome to your V Clean Laundry customer dashboard.</p>
+        <p>Manage your laundry orders and track every garment in one place.</p>
+    </div>
+
+
+    <!-- PLACE ORDER SECTION -->
+    <div class="order-card">
+
+        <div>
+            <h2>Need Fresh Laundry? 👕</h2>
+            <p>Place a new order and let us take care of your clothes.</p>
+        </div>
+
+        <a class="customer-order-btn"
+           href="{{ url_for('customer_order') }}">
+            + Place New Order
+        </a>
+
+    </div>
+
+
+    <!-- MY ORDERS SECTION -->
+    <div class="orders-card">
+
+        <div class="orders-heading">
+            <h2>🧺 My Laundry Orders</h2>
+            <p>View your registered garments and check their progress.</p>
+        </div>
+
+        <div class="table-wrapper">
+
+            <table class="customer-table">
+
+                <tr>
+                    <th>Tracking ID</th>
+                    <th>Garment</th>
+                    <th>Quantity</th>
+                    <th>Stage</th>
+                    <th>Estimated Delivery</th>
+                    <th>Tracking</th>
+                </tr>
+
+                {% for item in garments %}
+
+                <tr>
+
+                    <td class="tracking-id">
+                        LX{{ "%03d"|format(item.id) }}
+                    </td>
+
+                    <td>{{ item.garment }}</td>
+
+                    <td>{{ item.quantity }}</td>
+
+                    <td>
+                        <span class="stage-badge">
+                            {{ item.stage }}
+                        </span>
+                    </td>
+
+                    <td>
+                        {{ item.estimated_delivery or 'Not specified' }}
+                    </td>
+
+                    <td>
+                        <a class="track-btn"
+                           href="{{ url_for('track_garment',
+                                            garment_id=item.id) }}">
+                            Track Order →
+                        </a>
+                    </td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="6" class="empty-orders">
+                        🧺 You haven't placed any laundry orders yet.
+                        <br><br>
+                        Place your first order to get started!
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
